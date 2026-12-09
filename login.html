@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Balka Lab - Staff Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:linear-gradient(135deg,#060f24 0%,#1246c8 60%,#3b82f6 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.card{background:#fff;padding:48px 44px;width:100%;max-width:420px;}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:32px;}
+.logo-row img{height:44px;width:44px;object-fit:contain;}
+.logo-name{font-size:14px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#1246c8;}
+.logo-sub{font-size:9px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:#4a6fa5;margin-top:2px;}
+h2{font-size:22px;font-weight:700;color:#060f24;margin-bottom:4px;}
+p{font-size:13px;color:#4a6fa5;margin-bottom:28px;}
+label{font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#4a6fa5;display:block;margin-bottom:6px;}
+input{width:100%;padding:12px 14px;border:1px solid rgba(18,70,200,0.2);font-size:13px;font-family:'Outfit',sans-serif;color:#060f24;outline:none;margin-bottom:16px;transition:border .2s;}
+input:focus{border-color:#1246c8;}
+.error{background:#fcebeb;color:#A32D2D;font-size:12px;font-weight:500;padding:10px 14px;margin-bottom:16px;border-left:3px solid #A32D2D;}
+button{width:100%;padding:14px;background:linear-gradient(135deg,#1246c8 0%,#2057e8 60%,#3b82f6 100%);color:#fff;font-size:12px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;border:none;cursor:pointer;font-family:'Outfit',sans-serif;margin-top:4px;transition:opacity .2s;}
+button:hover{opacity:.88;}
+.back{display:block;text-align:center;margin-top:20px;font-size:12px;color:#4a6fa5;text-decoration:none;letter-spacing:0.06em;}
+.back:hover{color:#1246c8;}
+.roles-hint{background:#eff6ff;padding:14px;margin-top:20px;font-size:11px;color:#4a6fa5;line-height:1.7;}
+.roles-hint strong{color:#1246c8;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo-row">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Balka Lab Logo"/>
+    <div>
+      <div class="logo-name">Balka Medical Laboratory</div>
+      <div class="logo-sub">& Diagnostics Services · Ado Junction</div>
+    </div>
+  </div>
+
+  <h2>Staff Login</h2>
+  <p>Sign in to access the lab management system.</p>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    <label>Username</label>
+    <input type="text" name="username" placeholder="Enter your username" required autofocus/>
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter your password" required/>
+    <button type="submit">Sign In →</button>
+  </form>
+
+  <div class="roles-hint">
+    <strong>Staff Roles:</strong> Director · Manager · Receptionist · Technician
+  </div>
+
+  <a href="/" class="back">← Back to website</a>
+</div>
+</body>
+</html>

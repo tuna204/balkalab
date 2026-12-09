@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Balka Lab — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#f0f5ff;color:#060f24;min-height:100vh;}
+nav{background:#1246c8;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;}
+.nav-title{color:#fff;font-size:16px;font-weight:600;letter-spacing:0.08em;}
+.nav-sub{color:rgba(255,255,255,0.55);font-size:11px;letter-spacing:0.1em;}
+.logout{color:rgba(255,255,255,0.7);font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,0.3);padding:8px 16px;transition:all .2s;}
+.logout:hover{background:rgba(255,255,255,0.1);}
+.container{padding:40px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px;}
+.stat{background:#fff;padding:24px;border-left:4px solid #1246c8;}
+.stat-num{font-size:32px;font-weight:600;color:#1246c8;line-height:1;}
+.stat-lbl{font-size:11px;font-weight:400;letter-spacing:0.14em;text-transform:uppercase;color:#4a6fa5;margin-top:6px;}
+h2{font-size:18px;font-weight:600;color:#060f24;margin-bottom:20px;letter-spacing:0.04em;}
+table{width:100%;background:#fff;border-collapse:collapse;}
+thead{background:#1246c8;}
+thead th{color:#fff;font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;padding:14px 16px;text-align:left;}
+tbody tr{border-bottom:1px solid #eff6ff;transition:background .15s;}
+tbody tr:hover{background:#f0f5ff;}
+tbody td{padding:14px 16px;font-size:13px;color:#060f24;vertical-align:middle;}
+.badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;}
+.badge-pending{background:#faeeda;color:#633806;}
+.badge-confirmed{background:#dbeafe;color:#1246c8;}
+.badge-completed{background:#e1f5ee;color:#0F6E56;}
+.action-form{display:inline;}
+.btn-sm{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:5px 12px;border:none;cursor:pointer;transition:opacity .2s;}
+.btn-confirm{background:#dbeafe;color:#1246c8;}
+.btn-complete{background:#e1f5ee;color:#0F6E56;}
+.btn-delete{background:#fcebeb;color:#A32D2D;}
+.btn-sm:hover{opacity:.75;}
+.empty{text-align:center;padding:60px;color:#4a6fa5;font-size:14px;}
+</style>
+</head>
+<body>
+<nav>
+  <div>
+    <div class="nav-title">Balka Medical Laboratory</div>
+    <div class="nav-sub">Admin Dashboard</div>
+  </div>
+  <a href="/logout" class="logout">Logout</a>
+</nav>
+
+<div class="container">
+  {% set total = bookings|length %}
+  {% set pending = bookings|selectattr(7,'equalto','pending')|list|length %}
+  {% set confirmed = bookings|selectattr(7,'equalto','confirmed')|list|length %}
+  {% set completed = bookings|selectattr(7,'equalto','completed')|list|length %}
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">{{ total }}</div><div class="stat-lbl">Total Bookings</div></div>
+    <div class="stat"><div class="stat-num">{{ pending }}</div><div class="stat-lbl">Pending</div></div>
+    <div class="stat"><div class="stat-num">{{ confirmed }}</div><div class="stat-lbl">Confirmed</div></div>
+    <div class="stat"><div class="stat-num">{{ completed }}</div><div class="stat-lbl">Completed</div></div>
+  </div>
+
+  <h2>All Bookings</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Test Type</th>
+        <th>Date</th>
+        <th>Notes</th>
+        <th>Status</th>
+        <th>Booked At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if bookings %}
+        {% for b in bookings %}
+        <tr>
+          <td>{{ b[0] }}</td>
+          <td><strong>{{ b[1] }}</strong></td>
+          <td>{{ b[3] }}</td>
+          <td>{{ b[2] }}</td>
+          <td>{{ b[4] }}</td>
+          <td>{{ b[5] }}</td>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ b[6] or '—' }}</td>
+          <td>
+            <span class="badge badge-{{ b[7] }}">{{ b[7] }}</span>
+          </td>
+          <td style="color:#4a6fa5;font-size:12px;">{{ b[8][:16] if b[8] else '—' }}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% if b[7] == 'pending' %}
+            <form class="action-form" action="/update_status/{{ b[0] }}" method="POST">
+              <input type="hidden" name="status" value="confirmed"/>
+              <button class="btn-sm btn-confirm" type="submit">Confirm</button>
+            </form>
+            {% endif %}
+            {% if b[7] == 'confirmed' %}
+            <form class="action-form" action="/update_status/{{ b[0] }}" method="POST">
+              <input type="hidden" name="status" value="completed"/>
+              <button class="btn-sm btn-complete" type="submit">Complete</button>
+            </form>
+            {% endif %}
+            <form class="action-form" action="/delete_booking/{{ b[0] }}" method="POST" onsubmit="return confirm('Delete this booking?')">
+              <button class="btn-sm btn-delete" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="10" class="empty">No bookings yet. They will appear here once patients book a test.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
